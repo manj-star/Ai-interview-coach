@@ -1,0 +1,10 @@
+Java: Explain the four principles of object-oriented programming.
+Java: What is the difference between ArrayList and LinkedList?
+Java: How does HashMap work internally?
+Java: What is the difference between checked and unchecked exceptions?
+SQL: What is the difference between WHERE and HAVING?
+SQL: Explain the types of joins.
+Python: What is the difference between a list and a tuple?
+React: What is the difference between state and props?
+DBMS: What are the ACID properties?
+OS: What is the difference between a process and a thread?
