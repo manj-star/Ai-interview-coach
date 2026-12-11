@@ -11,6 +11,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [history, setHistory] = useState([]);
+  const [resumeStatus, setResumeStatus] = useState("");
 
   async function loadHistory() {
     try {
@@ -21,20 +22,16 @@ export default function App() {
     }
   }
 
-  // runs once when the page opens
   useEffect(() => {
     loadHistory();
   }, []);
 
-  async function post(path, body) {
+  // sends a request and returns the reply, or null if it fails
+  async function send(path, options) {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(API + path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      const res = await fetch(API + path, { method: "POST", ...options });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail);
       return data;
@@ -44,6 +41,23 @@ export default function App() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function post(path, body) {
+    return send(path, {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  }
+
+  async function uploadResume(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append("file", file);
+    setResumeStatus("");
+    const data = await send("/resume", { body: form });
+    if (data) setResumeStatus(data.message);
   }
 
   async function getQuestion() {
@@ -66,6 +80,13 @@ export default function App() {
   return (
     <main style={{ maxWidth: 600, margin: "0 auto", padding: 20 }}>
       <h1>AI Interview Coach</h1>
+
+      <p>
+        Resume (PDF):{" "}
+        <input type="file" accept=".pdf" onChange={uploadResume}
+          style={{ display: "inline", width: "auto" }} />
+        {" "}{resumeStatus}
+      </p>
 
       <input value={role} onChange={(e) => setRole(e.target.value)} />
       <button onClick={getQuestion} disabled={loading}>Get question</button>
